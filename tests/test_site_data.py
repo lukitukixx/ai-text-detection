@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from detector.evaluate import HEADLINE, STEPS, Counts
-from detector.site_data import DETECTORS, TESTS, build, readme_table, write
+from detector.site_data import DETECTORS, TESTS, build, readme_auroc_table, readme_table, write
 
 DATA_PATH = Path("docs/data.json")
 TEST_IDS = [test_id for test_id, _ in TESTS]
@@ -95,6 +95,17 @@ def test_readme_table_shows_both_detectors_and_na(tmp_path):
     assert "| Lab | 97.0% | 1.0% | 97.0% | 1.0% |" in table
     assert "| Claude (2026) | 75.0% | n/a | 75.0% | n/a |" in table
     assert "| Non-native essays (TOEFL), wrongly flagged | n/a | 9.9% | n/a | 9.9% |" in table
+
+
+def test_readme_auroc_table_has_one_row_per_test(tmp_path):
+    data = sample_data(tmp_path)
+    data["auroc"]["classic"]["lab"] = 0.9876
+    data["auroc"]["transformer"]["lab"] = 0.5
+    lines = readme_auroc_table(data).splitlines()
+    assert lines[0] == "| Test | Classic (word counts) | Transformer (ELECTRA-small) |"
+    assert "| Lab | 0.99 | 0.50 |" in lines
+    assert "| Claude (2026) | 0.95 | 0.95 |" in lines
+    assert len(lines) == 2 + len(TESTS)
 
 
 @pytest.mark.skipif(not DATA_PATH.exists(), reason="docs/data.json is written by analysis.ipynb")

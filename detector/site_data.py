@@ -113,3 +113,14 @@ def readme_table(data: dict) -> str:
             cells += ["n/a", _pct(e["flagged"], e["total"])]  # essays hold no AI texts
         lines.append(f"| {label}, wrongly flagged | " + " | ".join(cells) + " |")
     return "\n".join(lines)
+
+
+def readme_auroc_table(data: dict) -> str:
+    """The README's AUROC table: how well each detector separates human from AI text in each test,
+    at any strictness (1 is perfect, 0.5 is a coin flip)."""
+    names = [d["label"] for d in data["detectors"]]
+    lines = ["| Test | " + " | ".join(names) + " |", "|---" * (1 + len(names)) + "|"]
+    for test in data["tests"]:
+        cells = [f"{data['auroc'][d['id']][test['id']]:.2f}" for d in data["detectors"]]
+        lines.append(f"| {test['label']} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
