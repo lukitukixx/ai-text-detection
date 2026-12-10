@@ -1,0 +1,602 @@
+[
+ {
+  "id": "essay-01",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? It is better to cook at home than to eat at restaurants. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-02",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Students should be required to take physical education classes every year of school. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-03",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Technology has made people less social. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-04",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? It is more important to choose a job you enjoy than a job that pays well. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-05",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Young people today have more free time than their parents did at the same age. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-06",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Teachers should be paid according to how well their students perform. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-07",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? People learn more from their failures than from their successes. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-08",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Children should start learning a foreign language in primary school. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-09",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? It is better to live in a big city than in a small town. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-10",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Online classes are as effective as classes in a classroom. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-11",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Governments should spend more money on public transport than on building roads. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-12",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? People should read the news every day. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-13",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Group projects teach students more than individual assignments. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-14",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? It is better to have a few close friends than many acquaintances. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-15",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Advertising has a bad influence on children. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-16",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? University education should be free for all students. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-17",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? People should always tell the truth, even when it hurts someone's feelings. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-18",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Traveling alone is better than traveling with a group. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-19",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Every student should do volunteer work before finishing high school. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-20",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Television has had a mostly negative effect on family life. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-21",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? It is better to save money than to spend it on things you enjoy now. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-22",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Smartphones should be banned in schools. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-23",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Older people have more to teach us than younger people. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-24",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? The most important quality of a good leader is honesty. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-25",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? People today depend too much on cars. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-26",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Homework should be limited to one hour per day. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-27",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? It is more enjoyable to watch a film at home than in a cinema. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-28",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Success in life comes mainly from hard work rather than from luck. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-29",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? Zoos should be closed. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-30",
+  "kind": "essay",
+  "prompt": "Do you agree or disagree with the following statement? People should change jobs several times during their careers. Use specific reasons and examples to support your answer. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-31",
+  "kind": "essay",
+  "prompt": "Write a letter to your local newspaper about the effects computers have on people. Do they help us or harm us? Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-32",
+  "kind": "essay",
+  "prompt": "Write an essay explaining what makes a good friend, with examples from your own life. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-33",
+  "kind": "essay",
+  "prompt": "Write a persuasive essay arguing whether your school should start later in the morning. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-34",
+  "kind": "essay",
+  "prompt": "Write an essay about a time when you had to be patient. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-35",
+  "kind": "essay",
+  "prompt": "Write a persuasive letter to your principal arguing for or against school uniforms. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-36",
+  "kind": "essay",
+  "prompt": "Write an essay explaining how social media has changed the way teenagers communicate. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-37",
+  "kind": "essay",
+  "prompt": "Write an essay about whether libraries are still important now that we have the internet. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-38",
+  "kind": "essay",
+  "prompt": "Write an essay describing a person who has influenced you and explaining why. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-39",
+  "kind": "essay",
+  "prompt": "Write a persuasive essay about whether students should be allowed to grade their teachers. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-40",
+  "kind": "essay",
+  "prompt": "Write an essay explaining why it is important to protect the environment and what students can do to help. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-41",
+  "kind": "essay",
+  "prompt": "Write an essay about whether video games are good or bad for young people. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-42",
+  "kind": "essay",
+  "prompt": "Write a letter to your city council arguing for more parks and green spaces in your neighbourhood. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-43",
+  "kind": "essay",
+  "prompt": "Write an essay about the advantages and disadvantages of having a part-time job while you are in school. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-44",
+  "kind": "essay",
+  "prompt": "Write an essay explaining how you would spend a day if you could do anything you wanted, and why. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-45",
+  "kind": "essay",
+  "prompt": "Write a persuasive essay arguing whether junk food should be sold in school cafeterias. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-46",
+  "kind": "essay",
+  "prompt": "Write an essay about a challenge you overcame and what you learned from it. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-47",
+  "kind": "essay",
+  "prompt": "Write an essay explaining whether it is better to learn from books or from experience. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-48",
+  "kind": "essay",
+  "prompt": "Write an essay about why sleep is important for students. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-49",
+  "kind": "essay",
+  "prompt": "Write a persuasive essay on whether cities should ban cars from their centres. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-50",
+  "kind": "essay",
+  "prompt": "Write an essay explaining what you think schools will look like in twenty years. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-51",
+  "kind": "essay",
+  "prompt": "Write an essay arguing whether students should learn to cook at school. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-52",
+  "kind": "essay",
+  "prompt": "Write an essay about the role music plays in your life. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-53",
+  "kind": "essay",
+  "prompt": "Write an essay on whether celebrities are good role models for young people. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-54",
+  "kind": "essay",
+  "prompt": "Write an essay explaining the benefits of learning to play a musical instrument. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-55",
+  "kind": "essay",
+  "prompt": "Write a persuasive essay arguing whether homework should be banned in primary schools. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-56",
+  "kind": "essay",
+  "prompt": "Write an essay about why some people are afraid of change and how they can overcome it. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-57",
+  "kind": "essay",
+  "prompt": "Write an essay on whether it is important for young people to vote. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-58",
+  "kind": "essay",
+  "prompt": "Write an essay about the effects of fast fashion on the environment. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-59",
+  "kind": "essay",
+  "prompt": "Write an essay explaining whether people should be allowed to keep wild animals as pets. Write about 250 to 400 words."
+ },
+ {
+  "id": "essay-60",
+  "kind": "essay",
+  "prompt": "Write an essay on whether students should be allowed to use artificial intelligence to help with their homework. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-01",
+  "kind": "review",
+  "prompt": "Write an online review of a family-run Italian restaurant where the pasta was excellent but you waited 40 minutes for a table. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-02",
+  "kind": "review",
+  "prompt": "Write an online review of a neighbourhood coffee shop with great pastries and very slow service. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-03",
+  "kind": "review",
+  "prompt": "Write an online review of a hair salon where your haircut turned out better than you expected. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-04",
+  "kind": "review",
+  "prompt": "Write an online review of a car repair garage that fixed your brakes for less than the price they quoted. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-05",
+  "kind": "review",
+  "prompt": "Write an online review of a sushi restaurant that recently changed owners and got worse. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-06",
+  "kind": "review",
+  "prompt": "Write an online review of a hotel near the train station with a tiny room but very friendly staff. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-07",
+  "kind": "review",
+  "prompt": "Write an online review of a pizza delivery service that got your order wrong twice in one week. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-08",
+  "kind": "review",
+  "prompt": "Write an online review of a new gym that is clean and modern but always crowded after work. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-09",
+  "kind": "review",
+  "prompt": "Write an online review of a taco truck that has become your favourite lunch spot. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-10",
+  "kind": "review",
+  "prompt": "Write an online review of a dentist's office that made you feel calm even though you are a nervous patient. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-11",
+  "kind": "review",
+  "prompt": "Write an online review of a bakery famous for its sourdough bread and its long weekend queues. Write about 250 to 400 words."
+ },
+ {
+  "id": "review-12",
+  "kind": "review",
+  "prompt": "Write an online review of a Thai restaurant with very spicy food and a small, noisy dining room. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-01",
+  "kind": "news",
+  "prompt": "Write a short news article about a town council approving a new cycle lane after months of debate. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-02",
+  "kind": "news",
+  "prompt": "Write a short news article about a heatwave forcing water restrictions in a farming region. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-03",
+  "kind": "news",
+  "prompt": "Write a short news article about a local football club being promoted to a higher league for the first time in its history. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-04",
+  "kind": "news",
+  "prompt": "Write a short news article about a public library reopening after a two-year renovation. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-05",
+  "kind": "news",
+  "prompt": "Write a short news article about a train strike disrupting commuters during the holiday season. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-06",
+  "kind": "news",
+  "prompt": "Write a short news article about a small company opening a factory that will create 200 jobs. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-07",
+  "kind": "news",
+  "prompt": "Write a short news article about a rare bird spotted in a city park, attracting crowds of birdwatchers. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-08",
+  "kind": "news",
+  "prompt": "Write a short news article about a hospital introducing a new system to cut waiting times in its emergency department. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-09",
+  "kind": "news",
+  "prompt": "Write a short news article about a flood damaging homes in a riverside village. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-10",
+  "kind": "news",
+  "prompt": "Write a short news article about a secondary school winning a national science competition. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-11",
+  "kind": "news",
+  "prompt": "Write a short news article about rising rents pushing young people out of a seaside town. Write about 250 to 400 words."
+ },
+ {
+  "id": "news-12",
+  "kind": "news",
+  "prompt": "Write a short news article about a museum returning a historic artefact to its country of origin. Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-01",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: why is the sky blue? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-02",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: how do vaccines teach the body to fight a disease? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-03",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: why do we have leap years? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-04",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: how does a credit score work? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-05",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: why does ice float on water? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-06",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: how do airplanes stay in the air? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-07",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: why do we dream? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-08",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: how does inflation make things more expensive? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-09",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: why do cats purr? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-10",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: how does the internet get a message from one computer to another? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-11",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: why do onions make you cry? Write about 250 to 400 words."
+ },
+ {
+  "id": "explanation-12",
+  "kind": "explanation",
+  "prompt": "Explain like I'm five: how do noise-cancelling headphones work? Write about 250 to 400 words."
+ },
+ {
+  "id": "story-01",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: Everyone is born with a number on their wrist that counts down to the moment they meet their soulmate. Yours just reached zero, and you are alone in a lift. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-02",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: A lighthouse keeper receives a letter that was posted fifty years ago. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-03",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: The last bookshop in the city is about to close, and its owner makes one final sale. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-04",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: You wake up one morning and everyone else in the world has forgotten how to read. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-05",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: A robot built to clean a space station starts leaving small gifts for the crew. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-06",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: Two rival bakers are snowed in together the night before a baking competition. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-07",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: A child finds a door in the garden wall that was not there yesterday. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-08",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: An old man teaches his granddaughter to fish on the last day of summer. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-09",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: Time stops for everyone except you for exactly one hour every day. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-10",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: A dragon applies for a job at a small-town fire department. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-11",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: A musician hears a melody in a dream and spends years trying to finish it. Write about 250 to 400 words."
+ },
+ {
+  "id": "story-12",
+  "kind": "story",
+  "prompt": "Write a short story based on this prompt: The first message from aliens finally arrives, and it is an apology. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-01",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about a new method for detecting early signs of plant disease from photos of leaves. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-02",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about the effect of short daytime naps on memory in university students. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-03",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about reducing the energy use of data centres with smarter cooling schedules. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-04",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about how microplastics move through freshwater food chains. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-05",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about a low-cost sensor for measuring air pollution in cities. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-06",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about improving machine translation for languages with little training data. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-07",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about the impact of remote work on traffic in large cities. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-08",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about a new battery material that charges faster at low temperatures. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-09",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about the link between access to green spaces and mental health in older adults. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-10",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about using satellite images to estimate crop yields in dry regions. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-11",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about how bees use the position of the sun to navigate. Write about 250 to 400 words."
+ },
+ {
+  "id": "science-12",
+  "kind": "science",
+  "prompt": "Write the abstract of a research paper about a comparison of teaching methods for introductory programming courses. Write about 250 to 400 words."
+ }
+]
