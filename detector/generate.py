@@ -28,6 +28,7 @@ GEMINI_PATH = GENERATED_DIR / "gemini.jsonl"
 SECONDS_BETWEEN_CALLS = 7  # stays under the free tier's per-minute limit
 RETRY_WAITS = (30, 60, 120, 240)  # seconds to wait before each retry of a call that failed for a moment
 TEMPORARY_ERRORS = {429, 500, 502, 503, 504}  # "too many requests" and "server busy" HTTP codes
+SECONDS_PER_CALL = 120  # give up on a call that has not answered by then (it is retried)
 MIN_WORDS, MAX_WORDS = 150, 600  # the prompts ask for 250 to 400; this leaves room either side
 REFUSAL_STARTS = ("i can't", "i cannot", "i'm sorry", "i am sorry", "as an ai")
 
@@ -148,7 +149,7 @@ def read_env_key(name: str = "GEMINI_API_KEY", path: Path = Path(".env")) -> str
 
 
 def with_retries(write: Callable[[str], str], waits=RETRY_WAITS, sleep=time.sleep) -> Callable[[str], str]:
-    """Retry calls that fail for a moment (server busy, too many requests), waiting longer each time.
+    """Retry calls that fail for a moment (server busy, too many requests, no answer in time).
 
     Any other error, or one that outlasts every wait (such as the free tier's daily limit),
     is raised, so generate() stops and keeps what it has written.
@@ -159,9 +160,11 @@ def with_retries(write: Callable[[str], str], waits=RETRY_WAITS, sleep=time.slee
             try:
                 return write(prompt)
             except Exception as error:
-                if wait is None or getattr(error, "code", None) not in TEMPORARY_ERRORS:
+                code = getattr(error, "code", None)
+                timed_out = "timeout" in type(error).__name__.lower()  # e.g. httpx.ReadTimeout, which has no code
+                if wait is None or not (code in TEMPORARY_ERRORS or timed_out):
                     raise
-                print(f"  Gemini said {error.code}; trying again in {wait} s", flush=True)
+                print(f"  Gemini call failed ({code or type(error).__name__}); trying again in {wait} s", flush=True)
                 sleep(wait)
         raise AssertionError("unreachable")
 
@@ -171,8 +174,9 @@ def with_retries(write: Callable[[str], str], waits=RETRY_WAITS, sleep=time.slee
 def gemini_writer(api_key: str, model: str) -> Callable[[str], str]:
     """A function that sends one prompt to Gemini and returns its answer, pausing between calls."""
     from google import genai  # imported here so the rest of the module works without it
+    from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=SECONDS_PER_CALL * 1000))
     first_call = True
 
     def write(prompt: str) -> str:

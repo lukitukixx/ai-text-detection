@@ -207,3 +207,14 @@ def test_with_retries_does_not_retry_a_request_that_is_wrong():
     with pytest.raises(FakeAPIError):
         write("p")
     assert slept == []
+
+
+class ReadTimeout(Exception):
+    """Named like httpx's timeout errors, which carry no status code."""
+
+
+def test_with_retries_treats_a_timeout_as_temporary():
+    slept = []
+    write = with_retries(scripted(ReadTimeout("no answer in 120 s"), "the text"), waits=(30,), sleep=slept.append)
+    assert write("p") == "the text"
+    assert slept == [30]
