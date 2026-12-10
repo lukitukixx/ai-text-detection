@@ -26,6 +26,8 @@ CLAUDE_PATH = GENERATED_DIR / "claude.jsonl"
 GEMINI_PATH = GENERATED_DIR / "gemini.jsonl"
 
 SECONDS_BETWEEN_CALLS = 7  # stays under the free tier's per-minute limit
+RETRY_WAITS = (30, 60, 120, 240)  # seconds to wait before each retry of a call that failed for a moment
+TEMPORARY_ERRORS = {429, 500, 502, 503, 504}  # "too many requests" and "server busy" HTTP codes
 MIN_WORDS, MAX_WORDS = 150, 600  # the prompts ask for 250 to 400; this leaves room either side
 REFUSAL_STARTS = ("i can't", "i cannot", "i'm sorry", "i am sorry", "as an ai")
 
@@ -145,6 +147,27 @@ def read_env_key(name: str = "GEMINI_API_KEY", path: Path = Path(".env")) -> str
     raise SystemExit(f"No {name} found in {path}. Add a line '{name}=<your key>' to the .env file.")
 
 
+def with_retries(write: Callable[[str], str], waits=RETRY_WAITS, sleep=time.sleep) -> Callable[[str], str]:
+    """Retry calls that fail for a moment (server busy, too many requests), waiting longer each time.
+
+    Any other error, or one that outlasts every wait (such as the free tier's daily limit),
+    is raised, so generate() stops and keeps what it has written.
+    """
+
+    def retrying(prompt: str) -> str:
+        for wait in (*waits, None):
+            try:
+                return write(prompt)
+            except Exception as error:
+                if wait is None or getattr(error, "code", None) not in TEMPORARY_ERRORS:
+                    raise
+                print(f"  Gemini said {error.code}; trying again in {wait} s", flush=True)
+                sleep(wait)
+        raise AssertionError("unreachable")
+
+    return retrying
+
+
 def gemini_writer(api_key: str, model: str) -> Callable[[str], str]:
     """A function that sends one prompt to Gemini and returns its answer, pausing between calls."""
     from google import genai  # imported here so the rest of the module works without it
@@ -181,7 +204,7 @@ def main(argv=None) -> int:
             if "flash" in m.name and "generateContent" in (m.supported_actions or []):
                 print(m.name.removeprefix("models/"))
     elif args.command == "gemini":
-        writer = gemini_writer(read_env_key(), args.model)
+        writer = with_retries(gemini_writer(read_env_key(), args.model))
         try:
             written = generate(prompts, writer, GEMINI_PATH, args.model, today)
         except GenerationStopped as stop:

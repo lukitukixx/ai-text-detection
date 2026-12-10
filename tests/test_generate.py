@@ -14,6 +14,7 @@ from detector.generate import (
     merge_claude,
     read_env_key,
     strip_markdown,
+    with_retries,
 )
 
 PROMPTS = [
@@ -162,3 +163,47 @@ def test_missing_key_message_has_no_secret(tmp_path, content):
     message = str(stopped.value)
     assert "GEMINI_API_KEY" in message and ".env" in message
     assert "s3cr3tvalue" not in message
+
+
+class FakeAPIError(Exception):
+    """Like google.genai's errors: carries the HTTP status code."""
+
+    def __init__(self, code):
+        super().__init__(f"{code} error")
+        self.code = code
+
+
+def scripted(*answers):
+    """A fake writer that raises or returns each answer in turn."""
+    remaining = iter(answers)
+
+    def write(prompt):
+        answer = next(remaining)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    return write
+
+
+def test_with_retries_waits_out_a_temporary_overload():
+    slept = []
+    write = with_retries(scripted(FakeAPIError(503), FakeAPIError(429), "the text"), waits=(30, 60, 120), sleep=slept.append)
+    assert write("p") == "the text"
+    assert slept == [30, 60]
+
+
+def test_with_retries_gives_up_after_the_last_wait():
+    slept = []
+    write = with_retries(scripted(*[FakeAPIError(503)] * 3), waits=(1, 2), sleep=slept.append)
+    with pytest.raises(FakeAPIError):
+        write("p")
+    assert slept == [1, 2]
+
+
+def test_with_retries_does_not_retry_a_request_that_is_wrong():
+    slept = []
+    write = with_retries(scripted(FakeAPIError(400)), waits=(1, 2), sleep=slept.append)
+    with pytest.raises(FakeAPIError):
+        write("p")
+    assert slept == []
