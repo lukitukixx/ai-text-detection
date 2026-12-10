@@ -1,6 +1,6 @@
 # Design: Can you tell if AI wrote it?
 
-Status: draft for approval, 10 Dec 2026 · Author: Lucas Ramón Manzano (with Claude)
+Status: approved 10 Dec 2026, downloads included · Author: Lucas Ramón Manzano (with Claude)
 
 ## 1. Intent and why
 
