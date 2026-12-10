@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from detector.evaluate import Counts, auroc, flag_counts, threshold_for_rate, wilson
+from detector.evaluate import Counts, auroc, flag_counts, style_matched_auroc, threshold_for_rate, wilson
 
 
 def test_threshold_flags_the_requested_share():
@@ -60,3 +60,12 @@ def test_wilson_matches_known_values():
 def test_auroc_extremes():
     assert auroc([0.9, 0.8, 0.1], [1, 1, 0]) == 1.0
     assert auroc([0.1, 0.2, 0.9], [1, 1, 0]) == 0.0
+
+
+def test_style_matched_auroc_only_compares_texts_of_the_same_style():
+    perfect = ([0.9, 0.8, 0.7], [0.1])  # 3 AI texts, all above the human one: AUROC 1
+    reversed_ = ([0.1], [0.9])  # 1 AI text below the human one: AUROC 0
+    # Weighted by AI texts per style: (3 * 1 + 1 * 0) / 4. Pooling all texts would give 0.5.
+    assert style_matched_auroc([perfect, reversed_]) == 0.75
+    # Pooled, AI 0.5 (style A) below human 0.6 (style B) would count as a miss (0.75); within each style both are right.
+    assert style_matched_auroc([([0.5], [0.4]), ([0.7], [0.6])]) == 1.0

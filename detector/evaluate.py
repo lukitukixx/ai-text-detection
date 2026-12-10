@@ -75,3 +75,19 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 def auroc(scores, is_ai) -> float:
     """Area under the ROC curve: 1 means AI texts always score higher than human ones, 0.5 is a coin flip."""
     return float(roc_auc_score(np.asarray(is_ai), np.asarray(scores, dtype=float)))
+
+
+def style_matched_auroc(groups) -> float:
+    """AUROC that only compares an AI text with human texts of the same style.
+
+    groups: one (ai_scores, human_scores) pair per style, e.g. AI reviews with human reviews.
+    Each style's AUROC is weighted by its number of AI texts, so a review is never judged
+    against an essay.
+    """
+    total = sum(len(ai) for ai, _ in groups)
+    weighted = 0.0
+    for ai, human in groups:
+        scores = np.concatenate([np.asarray(ai, dtype=float), np.asarray(human, dtype=float)])
+        labels = np.concatenate([np.ones(len(ai)), np.zeros(len(human))])
+        weighted += len(ai) * auroc(scores, labels)
+    return weighted / total
