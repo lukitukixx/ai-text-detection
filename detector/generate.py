@@ -31,6 +31,7 @@ TEMPORARY_ERRORS = {429, 500, 502, 503, 504}  # "too many requests" and "server 
 SECONDS_PER_CALL = 120  # give up on a call that has not answered by then (it is retried)
 MIN_WORDS, MAX_WORDS = 150, 600  # the prompts ask for 250 to 400; this leaves room either side
 REFUSAL_STARTS = ("i can't", "i cannot", "i'm sorry", "i am sorry", "as an ai")
+_WORD_COUNT_NOTE = re.compile(r"^\W*word count\b", re.IGNORECASE | re.MULTILINE)  # e.g. "**Word Count: 368 words"
 
 
 # Both AIs format replies in Markdown. Removing heading and bold marks gives the text a
@@ -106,6 +107,8 @@ def check_generated(path: Path, prompts) -> list[str]:
             problems.append(f"{rid}: too short ({n_words} words)")
         elif n_words > MAX_WORDS:
             problems.append(f"{rid}: too long ({n_words} words)")
+        elif _WORD_COUNT_NOTE.search(text):
+            problems.append(f"{rid}: has a word-count note")
     problems += [f"{p['id']}: missing" for p in prompts if p["id"] not in seen]
     return problems
 

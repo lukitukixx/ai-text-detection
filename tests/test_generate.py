@@ -96,6 +96,13 @@ def test_check_generated_finds_each_problem(tmp_path):
     ]
 
 
+def test_check_generated_finds_a_word_count_note(tmp_path):
+    path = tmp_path / "texts.jsonl"
+    text = words(300) + "\n\n* \n\n**Word Count: 368 words"
+    path.write_text(json.dumps({"id": "p1", "kind": "k", "model": "m", "date": "d", "text": text}) + "\n")
+    assert check_generated(path, PROMPTS[:1]) == ["p1: has a word-count note"]
+
+
 def test_check_generated_is_quiet_when_all_is_well(tmp_path):
     path = tmp_path / "texts.jsonl"
     path.write_text(json.dumps({"id": "p1", "kind": "k", "model": "m", "date": "d", "text": words(300)}) + "\n")
