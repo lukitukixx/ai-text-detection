@@ -66,22 +66,33 @@ function threshold(detector) {
   return state.data?.meta.thresholds?.[detector]?.[stepKey(state.step)];
 }
 
-// "AI probability 87%. Flagged as AI at 1 in 100." (or "Not flagged…")
+// Two percentages with just enough decimals that they never look equal (99.42% vs 99.43%).
+function percentPair(a, b) {
+  for (let digits = 1; digits < 4; digits++) {
+    const [x, y] = [(100 * a).toFixed(digits), (100 * b).toFixed(digits)];
+    if (x !== y) return [`${x}%`, `${y}%`];
+  }
+  return [`${(100 * a).toFixed(4)}%`, `${(100 * b).toFixed(4)}%`];
+}
+
+// "AI probability 99.12%. Not flagged at the 1 in 100 setting, which flags above 99.42%."
 function verdict(detector, probability) {
   const body = document.createDocumentFragment();
   const strong = document.createElement("strong");
-  strong.textContent = `AI probability ${(100 * probability).toFixed(1)}%.`;
   body.append(strong, " ");
   const t = threshold(detector);
   if (t === undefined) {
+    strong.textContent = `AI probability ${(100 * probability).toFixed(1)}%.`;
     body.append("The results file did not load, so there is no verdict.");
     return body;
   }
+  const [shown, line] = percentPair(probability, t);
+  strong.textContent = `AI probability ${shown}.`;
   const flagged = probability > t;
   const span = document.createElement("span");
   span.className = flagged ? "verdict-flagged" : "verdict-clear";
   span.textContent = flagged ? "Flagged as AI" : "Not flagged";
-  body.append(span, ` at the ${oneIn(state.step)} setting.`);
+  body.append(span, ` at the ${oneIn(state.step)} setting, which flags above ${line}.`);
   return body;
 }
 
@@ -170,6 +181,7 @@ async function loadTransformer() {
     const { pipeline, env, Tensor } = await import(TRANSFORMERS_URL);
     demo.Tensor = Tensor;
     env.allowRemoteModels = false; // never fetch a model from anywhere but this site
+    env.useBrowserCache = false; // its cache never expires, so an updated model would never reach returning visitors
     env.allowLocalModels = true;
     env.localModelPath = new URL("./", window.location.href).pathname; // docs/model/ on this site
     demo.classifier = await pipeline("text-classification", "model", { dtype: "q8" });
@@ -501,6 +513,8 @@ function fillText(data) {
   fill("[data-model-size]", `${Math.round(meta.transformer_bytes / 1e6)} MB`);
   fill("[data-min-words]", String(meta.min_words));
   fill("[data-headline]", oneIn(meta.headline));
+  // The lowest of the Transformer's thresholds, rounded down: its scores bunch near 0 and 1.
+  fill("[data-transformer-floor]", `${Math.floor(100 * Math.min(...Object.values(meta.thresholds.transformer)))}%`);
   const essays = data.essays.classic[stepKey(meta.headline)];
   fill("[data-essay-counts]", `${essays.toefl.total} and ${essays.us_8th_grade.total}`);
   const claude = data.results.classic[stepKey(meta.headline)].claude_2026;

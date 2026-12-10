@@ -104,3 +104,9 @@ def test_the_page_says_what_the_detectors_cannot_do():
     text = _section(_page(), "try-it")
     assert "first 256 tokens" in text
     assert "trained on English" in text
+
+
+def test_the_transformer_is_never_served_stale():
+    # Transformers.js's own cache keeps a model file forever under its address, so after an update
+    # returning visitors would score with the old model. Off, the ordinary HTTP cache asks the site.
+    assert "useBrowserCache = false" in (DOCS / "app.js").read_text()

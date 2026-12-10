@@ -58,7 +58,7 @@
         </div>
       </div>
 
-      <p class="small">Verdicts use the strictness chosen in <a href="#strictness">How strict?</a> (now <span data-step>1 in 100</span> human texts wrongly flagged). The Transformer reads only the first 256 tokens of a text, about 190 words. Both detectors were trained on English, so their scores for other languages or for code mean little.</p>
+      <p class="small">Verdicts use the strictness chosen in <a href="#strictness">How strict?</a> (now <span data-step>1 in 100</span> human texts wrongly flagged). A probability here is the detector's score, not a measured chance: the Transformer gives most texts a score near 0% or 100%, so its line sits above <span data-transformer-floor>98%</span> at every setting. The Transformer reads only the first 256 tokens of a text, about 190 words. Both detectors were trained on English, so their scores for other languages or for code mean little.</p>
     </section>
 
     <section class="glass card" id="results" aria-labelledby="results-title">
