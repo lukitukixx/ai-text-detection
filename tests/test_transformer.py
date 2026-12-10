@@ -61,6 +61,40 @@ def test_export_has_the_browser_layout(exported):
     assert json.loads((exported / "tokenizer_config.json").read_text())["model_max_length"] == MAX_TOKENS
 
 
+def test_browser_model_stores_8bit_weights_but_computes_in_float(tuned, exported):
+    # Rounding the activations to 8 bits at every layer (dynamic quantization) made two engines
+    # disagree by up to 0.24 on one text: each rounds a hair differently and 12 layers amplify it.
+    # Only the weights are stored as 8-bit numbers; the maths stays in 32-bit floats.
+    import collections
+
+    import onnx
+
+    quantized = exported / "onnx" / "model_quantized.onnx"
+    ops = collections.Counter(node.op_type for node in onnx.load(quantized).graph.node)
+    assert ops["DynamicQuantizeLinear"] == 0 and ops["MatMulInteger"] == 0
+    assert ops["DequantizeLinear"] > 0
+    assert quantized.stat().st_size < 0.3 * (tuned / "onnx" / "model.onnx").stat().st_size
+
+
+def test_onnx_scores_keep_the_maths_in_float(exported):
+    # With every optimisation on, onnxruntime fuses an 8-bit weight and its matrix product into
+    # one 8-bit operation (MatMulNBits), which the browser does not; the two then disagreed by up
+    # to 0.05. Scores must match an engine that runs the file exactly as written.
+    import numpy as np
+    import onnxruntime as ort
+
+    options = ort.SessionOptions()
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    session = ort.InferenceSession(str(exported / "onnx" / "model_quantized.onnx"), options)
+    tokenizer = AutoTokenizer.from_pretrained(exported)
+    as_written = []
+    for text in TEXTS:
+        encoded = tokenizer([text], truncation=True, max_length=MAX_TOKENS, return_tensors="np")
+        logits = session.run(None, {k: v.astype(np.int64) for k, v in encoded.items()})[0][0]
+        as_written.append(1 / (1 + np.exp(logits[0] - logits[1])))
+    assert onnx_scores(exported, TEXTS) == pytest.approx(as_written, abs=1e-5)
+
+
 def test_onnx_matches_torch(tuned, exported):
     from_torch = torch_scores(tuned, TEXTS, device="cpu")
     from_onnx = onnx_scores(tuned, TEXTS, file="onnx/model.onnx")  # the full-precision export
@@ -82,9 +116,9 @@ def test_long_text_is_truncated(tuned, exported):
 
 
 def test_quantized_score_does_not_depend_on_the_other_texts(exported):
-    # The 8-bit model scales its numbers by the largest value it sees in the input. Scored in a
-    # batch, that input holds the other texts too, so a text's score shifted with its neighbours;
-    # the page scores one text at a time, so Python must as well.
+    # The page scores one text at a time. In a padded batch a text's maths changes slightly (and
+    # with the earlier dynamic 8-bit model its score shifted with its neighbours), so Python scores
+    # one text at a time as well.
     together = onnx_scores(exported, TEXTS)
     alone = [onnx_scores(exported, [text])[0] for text in TEXTS]
     assert together == pytest.approx(alone, abs=1e-6)

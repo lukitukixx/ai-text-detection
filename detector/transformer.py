@@ -6,8 +6,9 @@ a 14-million-parameter model Google pre-trained on ordinary English, add a two-w
 
 For the web page the model is exported to ONNX (a portable format) and its weights are rounded
 to 8-bit integers (quantization), which makes it about four times smaller (~14 MB) so it can
-download and run in the visitor's browser with Transformers.js. The project's reported numbers
-come from that same quantized file, so the page and the analysis agree.
+download and run in the visitor's browser with Transformers.js. Only the stored weights are
+8-bit: the maths runs in ordinary 32-bit floats, so the browser and Python compute the same
+scores. The project's reported numbers come from that same file, so the page and the analysis agree.
 """
 
 import math
@@ -120,13 +121,69 @@ def torch_scores(model_dir, texts, batch_size: int = 64, device: str | None = No
     return scores
 
 
+def quantize_weights(src: Path, dst: Path, min_size: int = 4096) -> None:
+    """Store each large weight of an ONNX model as 8-bit integers, keeping the maths in floats.
+
+    Every weight matrix (a MatMul's second input) and embedding table (a Gather's first input)
+    with at least min_size numbers is rounded to int8 with one scale per output channel, and a
+    DequantizeLinear node turns it back into floats when the model runs. Rounding the activations
+    as well (onnxruntime's quantize_dynamic) would be faster, but its results depend on tiny
+    differences between engines, so the browser and Python disagreed on some texts.
+    """
+    import onnx
+    from onnx import helper, numpy_helper
+
+    model = onnx.load(src)
+    graph = model.graph
+    weights = {init.name: init for init in graph.initializer}
+    dequantized: dict[str, str] = {}  # weight name -> name of its float copy
+    new_weights, new_nodes = [], []
+
+    def int8_copy(name: str, axis: int) -> str:
+        if name not in dequantized:
+            w = numpy_helper.to_array(weights[name]).astype(np.float32)
+            other_axes = tuple(i for i in range(w.ndim) if i != axis)
+            scale = np.abs(w).max(axis=other_axes) / 127.0
+            scale[scale == 0] = 1.0
+            shape = [1] * w.ndim
+            shape[axis] = -1
+            q = np.clip(np.round(w / scale.reshape(shape)), -127, 127).astype(np.int8)
+            new_weights.extend([
+                numpy_helper.from_array(q, f"{name}_int8"),
+                numpy_helper.from_array(scale.astype(np.float32), f"{name}_scale"),
+                numpy_helper.from_array(np.zeros(scale.shape, dtype=np.int8), f"{name}_zero"),
+            ])
+            out = f"{name}_dequantized"
+            new_nodes.append(helper.make_node(
+                "DequantizeLinear", [f"{name}_int8", f"{name}_scale", f"{name}_zero"], [out], axis=axis))
+            dequantized[name] = out
+        return dequantized[name]
+
+    def is_large(name: str) -> bool:
+        return name in weights and math.prod(weights[name].dims) >= min_size
+
+    for node in graph.node:
+        if node.op_type == "MatMul" and is_large(node.input[1]):
+            node.input[1] = int8_copy(node.input[1], axis=1)  # one scale per output column
+        elif node.op_type == "Gather" and is_large(node.input[0]):
+            node.input[0] = int8_copy(node.input[0], axis=0)  # one scale per embedding row
+
+    kept = [init for init in graph.initializer if init.name not in dequantized]
+    del graph.initializer[:]
+    graph.initializer.extend(kept + new_weights)
+    nodes = list(graph.node)
+    del graph.node[:]
+    graph.node.extend(new_nodes + nodes)
+    onnx.checker.check_model(model)
+    onnx.save(model, dst)
+
+
 def export_for_browser(model_dir, out_dir: Path = EXPORT_DIR) -> Path:
     """Export to ONNX, quantize to 8-bit and lay the files out the way Transformers.js expects.
 
     The full-precision ONNX file stays next to the checkpoint (model_dir/onnx/model.onnx);
     only the quantized one goes to out_dir.
     """
-    from onnxruntime.quantization import QuantType, quantize_dynamic
     from optimum.exporters.onnx import main_export
 
     model_dir, out_dir = Path(model_dir), Path(out_dir)
@@ -141,7 +198,7 @@ def export_for_browser(model_dir, out_dir: Path = EXPORT_DIR) -> Path:
         shutil.copy(Path(tmp) / "model.onnx", full_dir / "model.onnx")
 
     (out_dir / "onnx").mkdir(parents=True, exist_ok=True)
-    quantize_dynamic(full_dir / "model.onnx", out_dir / "onnx" / "model_quantized.onnx", weight_type=QuantType.QInt8)
+    quantize_weights(full_dir / "model.onnx", out_dir / "onnx" / "model_quantized.onnx")
     for name in BROWSER_FILES:
         shutil.copy(model_dir / name, out_dir / name)
     return out_dir
@@ -150,14 +207,17 @@ def export_for_browser(model_dir, out_dir: Path = EXPORT_DIR) -> Path:
 def onnx_scores(model_dir, texts, file: str = "onnx/model_quantized.onnx") -> np.ndarray:
     """Score texts with an ONNX file on the CPU, one at a time as the browser does: P(AI) for each text.
 
-    One at a time matters: the 8-bit model scales its numbers by the largest value in its input,
-    so in a batch a text's score would shift with the other texts beside it.
+    The session runs the 8-bit weights the way the browser does, turning them back into floats:
+    onnxruntime would otherwise fuse each weight and its matrix product into one 8-bit operation
+    (MatMulNBits), whose rounding moved some scores by up to 0.05.
     """
     import onnxruntime as ort
 
     model_dir = Path(model_dir)
     tokenizer = AutoTokenizer.from_pretrained(model_dir)
-    session = ort.InferenceSession(str(model_dir / file), providers=["CPUExecutionProvider"])
+    options = ort.SessionOptions()
+    options.add_session_config_entry("session.disable_quant_qdq", "1")  # keep DequantizeLinear + MatMul apart
+    session = ort.InferenceSession(str(model_dir / file), options, providers=["CPUExecutionProvider"])
     inputs = {i.name for i in session.get_inputs()}
     texts = list(texts)
     scores = np.empty(len(texts))
