@@ -26,3 +26,8 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+filterwarnings = [
+    "error",  # any warning fails the tests, except the ones listed after this line
+    # huggingface_hub calls a deprecated hf_xet function while downloading; not ours to fix.
+    "ignore:hf_xet.download_files\\(\\) is deprecated:DeprecationWarning",
+]
