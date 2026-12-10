@@ -147,8 +147,12 @@ def export_for_browser(model_dir, out_dir: Path = EXPORT_DIR) -> Path:
     return out_dir
 
 
-def onnx_scores(model_dir, texts, file: str = "onnx/model_quantized.onnx", batch_size: int = 64) -> np.ndarray:
-    """Score texts with an ONNX file on the CPU, as the browser does: P(AI) for each text."""
+def onnx_scores(model_dir, texts, file: str = "onnx/model_quantized.onnx") -> np.ndarray:
+    """Score texts with an ONNX file on the CPU, one at a time as the browser does: P(AI) for each text.
+
+    One at a time matters: the 8-bit model scales its numbers by the largest value in its input,
+    so in a batch a text's score would shift with the other texts beside it.
+    """
     import onnxruntime as ort
 
     model_dir = Path(model_dir)
@@ -157,12 +161,9 @@ def onnx_scores(model_dir, texts, file: str = "onnx/model_quantized.onnx", batch
     inputs = {i.name for i in session.get_inputs()}
     texts = list(texts)
     scores = np.empty(len(texts))
-    for idx in _batches_by_length(texts, batch_size):
-        batch = tokenizer(
-            [texts[i] for i in idx], truncation=True, max_length=MAX_TOKENS, padding=True, return_tensors="np"
-        )
-        logits = session.run(None, {k: v.astype(np.int64) for k, v in batch.items() if k in inputs})[0]
-        logits = logits - logits.max(axis=1, keepdims=True)
-        probs = np.exp(logits) / np.exp(logits).sum(axis=1, keepdims=True)
-        scores[idx] = probs[:, 1]
+    for i, text in enumerate(texts):
+        encoded = tokenizer([text], truncation=True, max_length=MAX_TOKENS, return_tensors="np")
+        logits = session.run(None, {k: v.astype(np.int64) for k, v in encoded.items() if k in inputs})[0][0]
+        logits = logits - logits.max()
+        scores[i] = np.exp(logits[1]) / np.exp(logits).sum()
     return scores

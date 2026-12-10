@@ -79,3 +79,12 @@ def test_long_text_is_truncated(tuned, exported):
     head = tokenizer.decode(first_tokens)
     assert torch_scores(tuned, [long_text], device="cpu") == pytest.approx(torch_scores(tuned, [head], device="cpu"), abs=1e-6)
     assert onnx_scores(exported, [long_text]) == pytest.approx(onnx_scores(exported, [head]), abs=1e-6)
+
+
+def test_quantized_score_does_not_depend_on_the_other_texts(exported):
+    # The 8-bit model scales its numbers by the largest value it sees in the input. Scored in a
+    # batch, that input holds the other texts too, so a text's score shifted with its neighbours;
+    # the page scores one text at a time, so Python must as well.
+    together = onnx_scores(exported, TEXTS)
+    alone = [onnx_scores(exported, [text])[0] for text in TEXTS]
+    assert together == pytest.approx(alone, abs=1e-6)
