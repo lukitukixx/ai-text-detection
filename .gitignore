@@ -1,0 +1,16 @@
+# Downloaded data and secrets
+data/
+.env
+
+# Python and training artefacts
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+checkpoints/
+
+# Local working notes
+docs/plan-*.md
+.superpowers/
+.claude/
+.DS_Store
