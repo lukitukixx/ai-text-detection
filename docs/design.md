@@ -111,6 +111,9 @@ wrongly flags **1 in 100 human texts** there: the promise a university would wan
 then checks whether that promise holds on new kinds of text. The page's slider lets visitors change
 the strictness.
 
+**Which Transformer the numbers describe** (Claude's call): the quantized model the page runs. Its
+threshold is set on that model, and the notebook shows how much quantizing changed the results.
+
 ## 5. The tests
 
 For each detector, in plain words:
@@ -135,6 +138,14 @@ study (Czech, arXiv 2602.05769) found no systematic bias in current detectors. B
 Small test sets (91, 88 and 120 texts) are reported with their counts and an approximate margin,
 so nobody reads 3 percentage points as a real difference.
 
+Claude's calls on details:
+
+- **The 2026 test has no human texts of its own**, so "humans wrongly flagged" shows as not
+  applicable there. For its AUROC, the 60 AI essays are compared with the TOEFL and 8th-grade
+  essays, and the 60 texts in MAGE's styles with MAGE's human test texts in the same five styles.
+- **Rewritten human texts keep the label "human"**: rewriting a person's text with an AI tool
+  does not make it AI-written for this test. The README says so.
+
 ## 6. The interactive page
 
 Served by GitHub Pages from `docs/`, with the same look as the website and the first project's page
@@ -153,7 +164,11 @@ Served by GitHub Pages from `docs/`, with the same look as the website and the f
    detectors.
 4. **Non-native writers**: the share of TOEFL essays vs US 8th-grade essays wrongly flagged.
 5. **Strictness slider**: moving it updates, for every test, how many AI texts are caught and how
-   many humans are wrongly flagged.
+   many humans are wrongly flagged. (Claude's call: the slider moves through fixed steps of "humans
+   wrongly flagged on MAGE's validation set", such as 0.5%, 1%, 2%, 5% and 10%, each detector with
+   its own threshold per step. The results for every step are worked out in Python, so the page's
+   data file holds only counts and percentages, never individual texts or scores from MAGE or the
+   Stanford study.)
 6. **Method and limitations**, in short, linking to the README.
 
 Rules carried over from the first page: hover tooltips; it works at phone width with nothing
@@ -203,14 +218,16 @@ Downloads that need Lucas's OK (approximate):
 | What | Size |
 |---|---|
 | Python 3.14 (through uv) | about 20 MB |
-| Python packages: PyTorch (139 MB), transformers, scikit-learn, onnx, onnxruntime, optimum, pandas, matplotlib, Jupyter, google-genai | about 1 GB installed |
+| Python packages: PyTorch (139 MB), transformers, scikit-learn, onnx, onnxruntime, optimum, pandas, matplotlib, Jupyter, pytest, google-genai | about 1 GB installed |
 | MAGE dataset | 554 MB |
 | Stanford study essays | about 2 MB |
 | ELECTRA-small model | 54 MB |
 | **Total** | **about 1.6 GB** (353 GB free) |
 
 Chart.js and Transformers.js load in the visitor's browser from a public CDN, pinned to fixed
-versions, like the first page.
+versions, like the first page. The test that compares the page's classic model with Python runs
+with Node.js, which is already installed (version 26). The data is fetched with plain HTTP
+downloads, so the `datasets` package is not needed.
 
 ## 10. Working method and publishing
 
