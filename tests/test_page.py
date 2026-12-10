@@ -1,0 +1,106 @@
+"""Checks on the interactive page (docs/) that do not need a browser.
+
+The browser checks (charts drawing, the demo matching Python, no request carrying the typed text)
+are done by hand in the preview; these pin what the HTML and scripts promise.
+"""
+
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+DOCS = Path("docs")
+PAGE = DOCS / "index.html"
+CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+TRANSFORMERS_JS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2"
+
+
+class _Collector(HTMLParser):
+    """Records the text inside elements with an id or a data-* attribute, and every src/href."""
+
+    def __init__(self):
+        super().__init__()
+        self.open = []
+        self.text = {}
+        self.scripts = []
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "script" and "src" in attrs:
+            self.scripts.append(attrs["src"])
+        if tag == "link" and "href" in attrs:
+            self.links.append(attrs["href"])
+        keys = [f"#{attrs['id']}"] if "id" in attrs else []
+        keys += [f"[{name}]" for name in attrs if name.startswith("data-")]
+        self.open.append((tag, keys))
+        for key in keys:
+            self.text.setdefault(key, []).append("")
+
+    def handle_endtag(self, tag):
+        while self.open:
+            open_tag, _ = self.open.pop()
+            if open_tag == tag:
+                break
+
+    def handle_data(self, data):
+        for _, keys in self.open:
+            for key in keys:
+                self.text[key][-1] += data
+
+
+def _page():
+    collector = _Collector()
+    collector.feed(PAGE.read_text())
+    return collector
+
+
+def _section(page, name):
+    return " ".join(page.text.get(f"#{name}", [""]))
+
+
+def test_the_sections_exist():
+    page = _page()
+    for name in ("try-it", "results", "non-native", "strictness", "limitations"):
+        assert page.text.get(f"#{name}"), name
+
+
+def test_the_warning_and_the_privacy_promise_are_on_the_page():
+    page = _page()
+    warning = _section(page, "not-for-judging")
+    assert "must not be used to judge" in warning
+    assert "never leaves your browser" in _section(page, "try-it")
+
+
+def test_scripts_are_the_two_pinned_libraries_and_local_files():
+    page = _page()
+    external = [s for s in page.scripts if s.startswith("http")]
+    assert external == [CHART_JS]
+    assert all(not s.startswith("http") for s in page.scripts if s != CHART_JS)
+    app = (DOCS / "app.js").read_text()
+    assert TRANSFORMERS_JS in app
+    assert "allowRemoteModels = false" in app
+
+
+def test_nothing_else_is_loaded_from_other_hosts_and_there_is_no_analytics():
+    html = PAGE.read_text()
+    code = html + (DOCS / "app.js").read_text() + (DOCS / "classic.js").read_text()
+    loaded = re.findall(r"""(?:src=|import\(|fetch\()\s*["'`](https?://[^"'`]+)""", code)
+    assert set(loaded) <= {CHART_JS, TRANSFORMERS_JS}, loaded
+    page = _page()
+    assert all(not href.startswith("http") or href.startswith("https://lukitukixx.github.io/") for href in page.links)
+    for word in ("gtag", "google-analytics", "googletagmanager", "plausible", "umami", "matomo", "sendBeacon"):
+        assert word not in code, word
+
+
+def test_hint_spans_have_default_text():
+    page = _page()
+    keys = [k for k in page.text if k.startswith("[data-")]
+    assert keys
+    for key in keys:
+        assert all(text.strip() for text in page.text[key]), key
+
+
+def test_the_page_says_what_the_detectors_cannot_do():
+    text = _section(_page(), "try-it")
+    assert "first 256 tokens" in text
+    assert "trained on English" in text

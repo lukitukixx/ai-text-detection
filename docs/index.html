@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can you tell if AI wrote it? Interactive results</title>
+  <meta name="description" content="Two AI-text detectors trained on the MAGE dataset, tested on unseen AI text from 2023 and 2026, on AI-rewritten text and on essays by non-native English writers. Try them in your browser.">
+  <link rel="icon" href="https://lukitukixx.github.io/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js draws the charts; app.js feeds it the numbers from data.json and runs the demo -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="top wrap">
+    <a class="brand" href="https://lukitukixx.github.io/">Lucas Ramón</a>
+    <a class="top-link" href="https://github.com/lukitukixx/ai-text-detection">View code</a>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Can you tell if AI wrote it?</h1>
+      <p class="answer" id="answer">Not reliably, once the text comes from outside the lab.</p>
+      <p class="lead">Two detectors learned to tell human from AI writing on <span data-train-size>30,000</span> texts from MAGE, a large research collection. Then they met texts they had never seen: GPT-4 on new topics, Claude and Gemini in 2026, text an AI had rewritten, and essays by people learning English. Try them below, then see how each test went.</p>
+      <ul class="findings" id="findings">
+        <li><strong>In the lab</strong>, <span data-finding="lab">see the first chart below</span></li>
+        <li><strong>Outside the lab</strong>, <span data-finding="outside">see the first chart below</span></li>
+        <li><strong>Essays by people</strong>: <span data-finding="essays">see the essays chart below</span></li>
+      </ul>
+      <p class="small">These figures use the page's starting setting, where each detector wrongly flags <span data-headline>1 in 100</span> human texts; you can change it in <a href="#strictness">How strict?</a></p>
+      <noscript><p class="note">The demo and the charts need JavaScript. The same results are in the <a href="https://github.com/lukitukixx/ai-text-detection#the-evidence">README</a>.</p></noscript>
+    </section>
+
+    <section class="glass card" id="try-it" aria-labelledby="try-title">
+      <h2 id="try-title">Try it</h2>
+      <p class="hint">Paste at least <span data-min-words>50</span> words of English, or load an example that Claude or Gemini wrote for this project. Your text never leaves your browser: both detectors run on this page.</p>
+      <p class="warning" id="not-for-judging"><strong>These detectors make mistakes</strong>, including on text that people wrote themselves. They must not be used to judge anyone's work.</p>
+
+      <label class="field-label" for="text-input">Text to check</label>
+      <textarea id="text-input" rows="9" spellcheck="false" placeholder="Paste a text here…"></textarea>
+      <div class="controls demo-controls">
+        <button type="button" class="button" id="check-button">Check</button>
+        <div class="pills" id="examples" role="group" aria-label="Example texts"></div>
+      </div>
+
+      <div class="verdicts">
+        <div class="result" id="classic-result">
+          <h3>Classic <span class="muted">(word counts)</span></h3>
+          <p class="result-body" id="classic-body" aria-live="polite">Paste a text and press Check.</p>
+          <ul class="terms" id="classic-terms" aria-label="Words that moved the score most"></ul>
+        </div>
+        <div class="result" id="transformer-result">
+          <h3>Transformer <span class="muted">(ELECTRA-small)</span></h3>
+          <p class="result-body" id="transformer-body" aria-live="polite">Loads when you ask: the model is downloaded once from this site.</p>
+          <button type="button" class="button button--quiet" id="load-transformer">Load the Transformer (<span data-model-size>14 MB</span>)</button>
+        </div>
+      </div>
+
+      <p class="small">Verdicts use the strictness chosen in <a href="#strictness">How strict?</a> (now <span data-step>1 in 100</span> human texts wrongly flagged). The Transformer reads only the first 256 tokens of a text, about 190 words. Both detectors were trained on English, so their scores for other languages or for code mean little.</p>
+    </section>
+
+    <section class="glass card" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">What each test showed</h2>
+      <p class="hint">At the strictness chosen below (now <span data-step>1 in 100</span> human texts wrongly flagged). Point at a bar for the counts and the 95% range.</p>
+      <ul class="tests-explained">
+        <li><strong>Lab</strong>: new texts from MAGE, the collection both detectors learned from.</li>
+        <li><strong>Unseen AI (GPT-4, 2023)</strong>: GPT-4 texts on topics missing from the training data.</li>
+        <li><strong>Claude and Gemini (2026)</strong>: <span data-generated-count>120</span> texts each, written for this project from the same prompts. They are all AI, so no human texts can be wrongly flagged.</li>
+        <li><strong>Rewritten by AI</strong>: texts reworded sentence by sentence by an AI. Human texts that were reworded still count as human.</li>
+      </ul>
+      <h3 class="chart-title">AI texts caught</h3>
+      <div class="chart-box">
+        <canvas id="caught-chart" role="img" aria-label="Bar chart of the share of AI texts each detector caught in each test"></canvas>
+      </div>
+      <h3 class="chart-title">Human texts wrongly flagged as AI</h3>
+      <div class="chart-box">
+        <canvas id="flagged-chart" role="img" aria-label="Bar chart of the share of human texts each detector wrongly flagged in each test"></canvas>
+      </div>
+    </section>
+
+    <section class="glass card" id="non-native" aria-labelledby="essays-title">
+      <h2 id="essays-title">Non-native writers</h2>
+      <p class="hint">In 2023, <a href="https://arxiv.org/abs/2304.02819">Liang et al.</a> found that the AI detectors of the time flagged most TOEFL essays by non-native English speakers as AI-written, while doing far better on essays by US 8th-graders. Here are the same <span data-essay-counts>91 and 88</span> essays, every one written by a person, so every flag is a false accusation.</p>
+      <div class="chart-box chart-box--short">
+        <canvas id="essays-chart" role="img" aria-label="Bar chart of the share of TOEFL and US 8th-grade essays each detector wrongly flagged as AI"></canvas>
+      </div>
+    </section>
+
+    <section class="glass card" id="strictness" aria-labelledby="strict-title">
+      <h2 id="strict-title">How strict should a detector be?</h2>
+      <p class="hint">A stricter detector catches more AI text but wrongly flags more people. Choose how many human validation texts each detector may wrongly flag: the verdicts and every chart on this page follow.</p>
+      <div class="controls strict-control">
+        <label for="strictness-slider">Human texts wrongly flagged: <output id="strictness-output" for="strictness-slider">1 in 100</output></label>
+        <input id="strictness-slider" type="range" min="0" max="4" step="1" value="1">
+        <div class="scale" id="strictness-scale" aria-hidden="true"></div>
+      </div>
+      <div class="controls" role="group" aria-label="Detector">
+        <div class="pills" id="strictness-detector">
+          <button type="button" class="pill" data-detector="classic" aria-pressed="true">Classic</button>
+          <button type="button" class="pill" data-detector="transformer" aria-pressed="false">Transformer</button>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="strictness-chart" role="img" aria-label="Line chart of the share of AI texts caught in each test at each strictness"></canvas>
+      </div>
+    </section>
+
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">How it was tested</h2>
+      <ul>
+        <li>Both detectors learned from the same balanced sample of MAGE: <span data-train-each>15,000</span> human and <span data-train-each>15,000</span> AI texts across ten kinds of writing, from reviews and news to stories and science.</li>
+        <li>The classic detector weighs 20,000 words and word pairs (TF-IDF and logistic regression). The Transformer is ELECTRA-small, fine-tuned for this task and shrunk to 8-bit numbers so it runs in your browser.</li>
+        <li>Each detector's threshold is set so that it wrongly flags a chosen share of human validation texts; the results are then counted on texts neither detector saw while learning.</li>
+        <li>The 2026 texts are single replies from <span data-claude-model>Claude Sonnet 5.5</span> and <span data-gemini-model>Gemini 3.8 Flash</span> to the same 120 prompts: essays, reviews, news, explanations, stories and abstracts.</li>
+      </ul>
+    </section>
+
+    <section class="method" id="limitations" aria-labelledby="limits-title">
+      <h2 id="limits-title">Limitations</h2>
+      <ul>
+        <li>A handful of test sets, some of them small (120 texts per AI, under 100 essays per group), so several results have wide margins of error.</li>
+        <li>English only.</li>
+        <li>The 2026 texts are unedited single replies to one set of prompts. People who edit AI text, or ask for a different style, make detection harder.</li>
+        <li>The Claude texts were written through Claude Code, whose setup differs from the Claude app; the Gemini texts came from the free tier of its API.</li>
+        <li>"Rewritten by AI" uses one paraphrasing model from 2023.</li>
+        <li>The US essays were written by 8th-graders, not by university students.</li>
+      </ul>
+      <p>The full method, the numbers behind each chart and the code are in the <a href="https://github.com/lukitukixx/ai-text-detection#limitations">README</a> and the <a href="https://github.com/lukitukixx/ai-text-detection/blob/main/analysis.ipynb">notebook</a>. The numbers on this page come from the same code.</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>A student project about how far AI-text detectors can be trusted. Not a tool for checking anyone's work.</p>
+    <p>By <a href="https://lukitukixx.github.io/">Lucas Ramón Manzano</a>. <a href="https://github.com/lukitukixx/ai-text-detection">Code on GitHub</a>.</p>
+  </footer>
+</body>
+</html>

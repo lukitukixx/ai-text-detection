@@ -1,0 +1,520 @@
+/*
+  style.css: how the interactive page looks.
+  Same colours, glass cards and font as lukitukixx.github.io and the trading project's page.
+*/
+
+:root {
+  --text: #F3F5FB;
+  --text-2: #C4CAD9;
+  --text-3: #959DB1;
+  --accent: #A9C1FF;
+  --bg: #070A14;
+  --chart-surface: rgba(10, 13, 26, 0.55);  /* the panel behind each chart */
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+  --glass-blur: blur(22px) saturate(170%);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --max: 68rem;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --radius: 28px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Dark background with soft colour, as on the website */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(55vmax 45vmax at 10% 0%, rgba(78, 96, 255, 0.34), transparent 65%),
+    radial-gradient(45vmax 40vmax at 95% 25%, rgba(0, 182, 196, 0.2), transparent 65%),
+    radial-gradient(60vmax 50vmax at 60% 105%, rgba(140, 82, 255, 0.26), transparent 65%),
+    var(--bg);
+}
+
+/* ---------- Header ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+}
+
+.brand {
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.top-link {
+  font-weight: 600;
+}
+
+/* ---------- Intro ---------- */
+
+.intro {
+  max-width: 46rem;
+  padding-block: clamp(2.5rem, 8vw, 5rem) clamp(2rem, 5vw, 3rem);
+}
+
+h1 {
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.answer {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem);
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.lead {
+  margin-top: 0.75rem;
+  color: var(--text-2);
+}
+
+.findings {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  padding-left: 1.2rem;
+  color: var(--text-2);
+}
+
+.findings strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.note {
+  margin-top: 1rem;
+  color: var(--text-2);
+}
+
+/* ---------- Glass cards ---------- */
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 60px -28px rgba(0, 0, 0, 0.7);
+}
+
+/* The bright edge: more light at the top left, like real glass */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(140deg,
+      rgba(255, 255, 255, 0.42),
+      rgba(255, 255, 255, 0.08) 35%,
+      rgba(255, 255, 255, 0.03) 65%,
+      rgba(255, 255, 255, 0.2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(20, 25, 44, 0.94);
+  }
+}
+
+.card {
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  padding: clamp(1.25rem, 3.5vw, 2.25rem);
+  border-radius: var(--radius);
+}
+
+.card h2 {
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.hint {
+  max-width: 44rem;
+  margin-top: 0.4rem;
+  color: var(--text-2);
+  font-size: 0.975rem;
+}
+
+/* ---------- Controls ---------- */
+
+.controls {
+  margin-top: 1.1rem;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pill[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(169, 193, 255, 0.16);
+  color: var(--text);
+}
+
+.strict-control label {
+  display: block;
+  color: var(--text-2);
+}
+
+.strict-control output {
+  color: var(--text);
+  font-weight: 650;
+}
+
+#strictness-slider {
+  width: 100%;
+  min-height: 44px;
+  margin: 0.25rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Labels under the slider, one under each of its five stops */
+.scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-3);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Charts ---------- */
+
+.chart-box {
+  position: relative;
+  height: 420px;
+  margin-top: 1.1rem;
+  padding: 0.75rem 0.5rem 0.25rem;
+  border-radius: 18px;
+  background: var(--chart-surface);
+}
+
+.chart-box--short {
+  height: 340px;
+}
+
+.chart-fallback {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: 1rem;
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* ---------- Try it ---------- */
+
+.warning {
+  max-width: 44rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #f2b45a;
+  border-radius: 10px;
+  background: rgba(242, 180, 90, 0.1);
+  color: var(--text-2);
+}
+
+.warning strong {
+  color: var(--text);
+}
+
+.field-label {
+  display: block;
+  margin-top: 1.25rem;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  background: var(--chart-surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: var(--text-3);
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0.5rem 1.4rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0b1024;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #c3d4ff;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button--quiet {
+  margin-top: 0.75rem;
+  background: rgba(169, 193, 255, 0.12);
+  color: var(--text);
+}
+
+.button--quiet:hover {
+  background: rgba(169, 193, 255, 0.22);
+}
+
+.verdicts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.result {
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 18px;
+  background: var(--chart-surface);
+}
+
+.result h3,
+.chart-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.chart-title {
+  margin-top: 1.4rem;
+}
+
+.muted {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.result-body {
+  margin-top: 0.5rem;
+  color: var(--text-2);
+}
+
+.result-body strong {
+  color: var(--text);
+}
+
+.verdict-flagged {
+  color: #ffb27a;
+}
+
+.verdict-clear {
+  color: #7fe0c4;
+}
+
+/* The words that moved the classic score: one chip each, marked towards AI or towards human */
+.terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terms li {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.terms .to-ai {
+  border-color: rgba(255, 178, 122, 0.55);
+  color: #ffcfa8;
+}
+
+.terms .to-human {
+  border-color: rgba(127, 224, 196, 0.5);
+  color: #b4f0de;
+}
+
+.small {
+  max-width: 44rem;
+  margin-top: 1rem;
+  color: var(--text-3);
+  font-size: 0.9rem;
+}
+
+.tests-explained {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 46rem;
+  margin-top: 0.9rem;
+  padding-left: 1.2rem;
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+.tests-explained strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- Method and footer ---------- */
+
+.method {
+  max-width: 46rem;
+  padding-block: 1.5rem 0.5rem;
+}
+
+.method h2 {
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  font-weight: 650;
+}
+
+.method ul {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  padding-left: 1.2rem;
+  color: var(--text-2);
+}
+
+.method p {
+  margin-top: 1rem;
+  color: var(--text-2);
+}
+
+.foot {
+  padding-block: 2.5rem 3rem;
+  color: var(--text-3);
+  font-size: 0.9375rem;
+}
+
+.foot p + p {
+  margin-top: 0.25rem;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+  .chart-box {
+    height: 340px;
+    padding-inline: 0.25rem;
+  }
+
+  .chart-box--short {
+    height: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
+}
