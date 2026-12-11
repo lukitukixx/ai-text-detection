@@ -110,3 +110,40 @@ def test_the_transformer_is_never_served_stale():
     # Transformers.js's own cache keeps a model file forever under its address, so after an update
     # returning visitors would score with the old model. Off, the ordinary HTTP cache asks the site.
     assert "useBrowserCache = false" in (DOCS / "app.js").read_text()
+
+
+def test_the_chart_library_never_holds_up_the_demo():
+    # A deferred Chart.js runs before app.js (a module), so a slow CDN left Check dead until it
+    # loaded; loaded async, it can arrive whenever it likes.
+    tag = re.search(r"<script[^>]*" + re.escape(CHART_JS) + r"[^>]*>", PAGE.read_text()).group(0)
+    assert " async" in tag and " defer" not in tag
+
+
+def test_outside_finding_reports_the_human_texts_wrongly_flagged_too():
+    # "caught 14% to 69% of AI texts" reads as success unless the false flags sit beside it.
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is not installed")
+    data = json.loads((DOCS / "data.json").read_text())
+    run = subprocess.run([node, "tests/js/findings.mjs", str(DOCS / "data.json")], capture_output=True, text=True, check=True)
+    outside = json.loads(run.stdout)["outside"]
+    key = str(data["meta"]["headline"])
+
+    def worst(detector):
+        rates = [100 * r["human_flagged"] / r["human_total"]
+                 for test, r in data["results"][detector][key].items() if test != "lab" and r["human_total"]]
+        x = max(rates)
+        return f"{x:.{1 if x < 10 else 0}f}%"
+
+    assert f"wrongly flagging up to {worst('classic')} and {worst('transformer')} of human texts" in outside
+
+
+def test_the_page_cites_both_sides_of_the_non_native_question():
+    html = PAGE.read_text()
+    assert "2304.02819" in html and "2602.05769" in html

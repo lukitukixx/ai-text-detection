@@ -7,8 +7,9 @@
   <meta name="description" content="Two AI-text detectors trained on the MAGE dataset, tested on unseen AI text from 2023 and 2026, on AI-rewritten text and on essays by non-native English writers. Try them in your browser.">
   <link rel="icon" href="https://lukitukixx.github.io/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <!-- Chart.js draws the charts; app.js feeds it the numbers from data.json and runs the demo -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <!-- Chart.js draws the charts; app.js feeds it the numbers from data.json and runs the demo.
+       Chart.js loads async so a slow CDN never holds up the demo; a failed load marks the tag. -->
+  <script id="chart-js" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" async onerror="this.dataset.failed = 'yes'"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -82,7 +83,7 @@
 
     <section class="glass card" id="non-native" aria-labelledby="essays-title">
       <h2 id="essays-title">Non-native writers</h2>
-      <p class="hint">In 2023, <a href="https://arxiv.org/abs/2304.02819">Liang et al.</a> found that the AI detectors of the time flagged most TOEFL essays by non-native English speakers as AI-written, while doing far better on essays by US 8th-graders. Here are the same <span data-essay-counts>91 and 88</span> essays, every one written by a person, so every flag is a false accusation.</p>
+      <p class="hint">In 2023, <a href="https://arxiv.org/abs/2304.02819">Liang et al.</a> found that the AI detectors of the time flagged most TOEFL essays by non-native English speakers as AI-written, while doing far better on essays by US 8th-graders. A 2026 study of current detectors (<a href="https://arxiv.org/abs/2602.05769">arXiv 2602.05769</a>) found no such bias, so the question is open. Here are the same <span data-essay-counts>91 and 88</span> essays, every one written by a person, so every flag is a false accusation.</p>
       <div class="chart-box chart-box--short">
         <canvas id="essays-chart" role="img" aria-label="Bar chart of the share of TOEFL and US 8th-grade essays each detector wrongly flagged as AI"></canvas>
       </div>

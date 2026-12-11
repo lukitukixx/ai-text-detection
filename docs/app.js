@@ -9,6 +9,7 @@
 */
 
 import { MIN_WORDS, prepareModel, scoreText, wordCount } from "./classic.js";
+import { findings, short, stepKey } from "./findings.js";
 
 const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 const README = "https://github.com/lukitukixx/ai-text-detection#the-evidence";
@@ -28,11 +29,9 @@ const MARKER = "rgba(169, 193, 255, 0.55)";
 // ---------- Formatting ----------
 
 const pct = (k, n, digits = 1) => (n ? `${((100 * k) / n).toFixed(digits)}%` : "n/a");
-const short = (x) => `${x.toFixed(x < 10 ? 1 : 0)}%`; // as on the bars: 3.5%, 87%
 const range = (low, high) => (low == null ? "" : `95% range ${(100 * low).toFixed(1)}–${(100 * high).toFixed(1)}%`);
 const thousands = (x) => x.toLocaleString("en-GB");
 const oneIn = (step) => `1 in ${Math.round(1 / step)}`; // 0.01 -> "1 in 100"
-const stepKey = (step) => String(step); // data.json keys: "0.005", "0.01", ... (same as Python's str)
 const isNarrow = () => window.matchMedia("(max-width: 600px)").matches;
 // On phones a long label goes on two lines ("Unseen AI" / "(GPT-4, 2023)"); re-checked on every resize.
 const wrapLabel = (label) => (isNarrow() && label.includes(" (") ? label.replace(" (", "\n(").split("\n") : label);
@@ -144,7 +143,14 @@ async function check() {
   if (demo.classifier) {
     $("transformer-body").textContent = "Reading…";
     await new Promise((resolve) => setTimeout(resolve)); // let the page paint first
-    const [scores, tokens] = await scoreWithTransformer(text);
+    let scores, tokens;
+    try {
+      [scores, tokens] = await scoreWithTransformer(text);
+    } catch (error) {
+      console.error(error);
+      if (run === demo.run) $("transformer-body").textContent = "The Transformer could not score this text. The classic result still stands.";
+      return;
+    }
     if (run !== demo.run) return; // a newer Check started meanwhile
     demo.last.transformer = scores;
     const max = state.data?.meta.max_tokens ?? 256;
@@ -191,6 +197,7 @@ async function loadTransformer() {
   } catch (error) {
     console.error(error);
     body.textContent = "The Transformer could not load. The classic detector still works.";
+    button.hidden = false;
     button.disabled = false;
     button.textContent = "Try loading the Transformer again";
   }
@@ -477,32 +484,9 @@ function setUpSlider(data) {
 
 // ---------- Text that depends on the data ----------
 
-// The three findings at the top, at the starting strictness. Only numbers: no judgement here.
+// The three findings at the top (worded in findings.js).
 function fillFindings(data, fill) {
-  const key = stepKey(data.meta.headline);
-  const result = (d, test) => data.results[d][key][test];
-  const caught = (r) => short((100 * r.ai_caught) / r.ai_total);
-  const wrong = (r) => short((100 * r.human_flagged) / r.human_total);
-  const [c, t] = DETECTORS.map((d) => result(d, "lab"));
-  fill(
-    '[data-finding="lab"]',
-    `the classic detector caught ${caught(c)} of AI texts and the Transformer ${caught(t)}, wrongly flagging ${wrong(c)} and ${wrong(t)} of human texts.`,
-  );
-  const others = data.tests.filter((test) => test.id !== "lab");
-  const spread = (d) => {
-    const shares = others.map((test) => (100 * result(d, test.id).ai_caught) / result(d, test.id).ai_total);
-    return `${short(Math.min(...shares))} to ${short(Math.max(...shares))}`;
-  };
-  fill(
-    '[data-finding="outside"]',
-    `across the other ${others.length} tests the classic detector caught ${spread("classic")} of AI texts and the Transformer ${spread("transformer")}.`,
-  );
-  const essays = DETECTORS.map((d) => data.essays[d][key]);
-  const flagged = (e) => short((100 * e.flagged) / e.total);
-  fill(
-    '[data-finding="essays"]',
-    `the classic detector wrongly flagged ${flagged(essays[0].toefl)} of non-native (TOEFL) essays and ${flagged(essays[0].us_8th_grade)} of US 8th-grade ones; the Transformer ${flagged(essays[1].toefl)} and ${flagged(essays[1].us_8th_grade)}.`,
-  );
+  for (const [name, sentence] of Object.entries(findings(data))) fill(`[data-finding="${name}"]`, sentence);
 }
 
 function fillText(data) {
@@ -555,16 +539,31 @@ async function main() {
   fillText(state.data);
   setUpDemo(state.data);
   const show = setUpSlider(state.data);
-  if (window.Chart) {
+  show(); // the verdicts need a strictness straight away, before the charts arrive
+  if (await chartLibrary()) {
     setDefaults();
     resultsCharts(state.data);
     essaysChart(state.data);
     strictnessChart(state.data);
+    show(); // fill the new charts at the current strictness
   } else {
     showFallback(); // the chart library did not load; the demo still works
     document.querySelector("#strictness .strict-control").hidden = false; // the slider still sets the verdicts
   }
-  show();
+}
+
+// Chart.js loads async, so a slow CDN never holds up the demo. Resolves true once it is there,
+// false if it fails (the tag marks itself) or has not arrived after CHART_WAIT_MS.
+const CHART_WAIT_MS = 15000;
+function chartLibrary() {
+  const tag = $("chart-js");
+  return new Promise((resolve) => {
+    if (window.Chart) return resolve(true);
+    if (tag.dataset.failed) return resolve(false);
+    const timer = setTimeout(() => resolve(false), CHART_WAIT_MS);
+    tag.addEventListener("load", () => (clearTimeout(timer), resolve(Boolean(window.Chart))));
+    tag.addEventListener("error", () => (clearTimeout(timer), resolve(false)));
+  });
 }
 
 main();
