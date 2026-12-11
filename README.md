@@ -170,6 +170,7 @@ written by Claude Code subagents that were given only the prompts.
 
 ```
 README.md              this file
+design.md              the design this project was built from
 analysis.ipynb         every step explained, from loading data to the page's data file
 detector/              data.py, classic.py, transformer.py, evaluate.py, generate.py, site_data.py
 prompts/prompts.json   the 120 prompts
