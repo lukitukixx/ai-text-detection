@@ -57,7 +57,7 @@ is unfair to non-native writers depends on the detector, and has to be checked f
 
 A looser setting catches more AI text, but slowly for today's AIs: even wrongly flagging 1 in 10
 human texts, a rate no school could accept, the Transformer still missed 45% of Claude's texts
-and 43% of Gemini's.
+and 42% of Gemini's.
 
 **AUROC** is one number for how well a detector separates human from AI text at *any* strictness:
 1 is perfect, 0.5 is a coin flip. For the 2026 texts, which have no human texts of their own, each
