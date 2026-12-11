@@ -142,9 +142,11 @@ def test_merge_claude_refuses_unknown_or_repeated_ids(tmp_path):
         ("# Title\n\nSome **bold** and __strong__ text", "Title\n\nSome bold and strong text"),
         ("### A heading\nline", "A heading\nline"),
         ("No #hashtag or 2 * 3 * 4 changes", "No #hashtag or 2 * 3 * 4 changes"),
+        ("It is *how* we live, not *why we live*.", "It is how we live, not why we live."),
+        ("**Bold** then *italic*, but a*b*c stays", "Bold then italic, but a*b*c stays"),
     ],
 )
-def test_strip_markdown_removes_heading_and_bold_marks_only(raw, plain):
+def test_strip_markdown_removes_heading_bold_and_italic_marks_only(raw, plain):
     assert strip_markdown(raw) == plain
 
 

@@ -34,15 +34,16 @@ REFUSAL_STARTS = ("i can't", "i cannot", "i'm sorry", "i am sorry", "as an ai")
 _WORD_COUNT_NOTE = re.compile(r"^\W*word count\b", re.IGNORECASE | re.MULTILINE)  # e.g. "**Word Count: 368 words"
 
 
-# Both AIs format replies in Markdown. Removing heading and bold marks gives the text a
+# Both AIs format replies in Markdown. Removing heading, bold and italic marks gives the text a
 # person would get by pasting the reply into a document, and treats both AIs the same way.
 _HEADING = re.compile(r"^#{1,6}[ \t]+", re.MULTILINE)
 _BOLD = re.compile(r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1", re.DOTALL)
+_ITALIC = re.compile(r"(?<![*\w])\*(?=[^\s*])([^*\n]+?)(?<=\S)\*(?![*\w])")  # *word*, not 2 * 3 or a*b
 
 
 def strip_markdown(text: str) -> str:
-    """Remove Markdown heading marks (# at the start of a line) and bold marks (** or __)."""
-    return _BOLD.sub(r"\2", _HEADING.sub("", text))
+    """Remove Markdown heading marks (# at the start of a line), bold (** or __) and italic (*) marks."""
+    return _ITALIC.sub(r"\1", _BOLD.sub(r"\2", _HEADING.sub("", text)))
 
 
 class GenerationStopped(Exception):
