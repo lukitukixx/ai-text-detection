@@ -9,9 +9,9 @@ saw, on text an AI had rewritten, and on essays by people writing English as a s
 ## The answer
 
 **Not reliably.** Set to wrongly flag 1 in 100 human texts, the better of my two detectors (a
-small Transformer) caught 55% of AI texts like the ones it learned from, but only 16% of Claude's
-texts from 2026 and 18% of Gemini's. On new kinds of human writing its promise broke: it
-wrongly flagged 9% of human texts on new topics, 17% of human texts an AI had reworded, and 29% of
+small Transformer) caught 55% of AI texts like the ones it learned from, but only 14% of Claude's
+texts from 2026 and 17% of Gemini's. On new kinds of human writing its promise broke: it
+wrongly flagged 8% of human texts on new topics, 18% of human texts an AI had reworded, and 25% of
 essays by non-native English writers, against 7% of essays by US 8th-graders.
 
 **[Explore the results interactively](https://lukitukixx.github.io/ai-text-detection/)**: paste a
@@ -26,28 +26,28 @@ held on texts the detectors had never seen.
 
 | Test | Classic (word counts): AI caught | Classic (word counts): humans wrongly flagged | Transformer (ELECTRA-small): AI caught | Transformer (ELECTRA-small): humans wrongly flagged |
 |---|---|---|---|---|
-| Lab | 22.0% | 1.2% | 55.0% | 1.1% |
-| Unseen AI (GPT-4, 2023) | 21.8% | 3.0% | 66.8% | 9.1% |
-| Claude (2026) | 8.3% | n/a | 15.8% | n/a |
-| Gemini (2026) | 5.0% | n/a | 17.5% | n/a |
-| Rewritten by AI | 18.2% | 7.9% | 46.5% | 17.0% |
-| Non-native essays (TOEFL), wrongly flagged | n/a | 3.3% | n/a | 28.6% |
+| Lab | 22.0% | 1.2% | 54.7% | 1.1% |
+| Unseen AI (GPT-4, 2023) | 21.8% | 3.0% | 69.0% | 8.3% |
+| Claude (2026) | 8.3% | n/a | 14.2% | n/a |
+| Gemini (2026) | 5.0% | n/a | 16.7% | n/a |
+| Rewritten by AI | 18.2% | 7.9% | 50.4% | 17.9% |
+| Non-native essays (TOEFL), wrongly flagged | n/a | 3.3% | n/a | 25.3% |
 | US 8th-grade essays, wrongly flagged | n/a | 8.0% | n/a | 6.8% |
 
 ![AI texts caught and human texts wrongly flagged in each test](figures/results_by_test.png)
 
-The Transformer separates human from AI text better than the word-count model in every test
-(its AUROC, below, is higher everywhere, though only just on Claude's texts), but both fall apart
-outside the lab.
-On GPT-4 texts the Transformer still caught 67%, yet only by flagging 9% of the human texts on
+The Transformer separates human from AI text better than the word-count model (its AUROC,
+below, is higher in every test but one: on Claude's texts the two are level), but both fall
+apart outside the lab.
+On GPT-4 texts the Transformer still caught 69%, yet only by flagging 8% of the human texts on
 those new topics: the strictness set on the validation set no longer meant 1 in 100. Today's AIs
-were the hardest to catch. Of Claude's 120 texts it caught 19 (16%), and 16 of those were essays;
-of the 60 reviews, news articles, explanations, stories and abstracts it caught 3. Gemini's texts
-fared much the same: 21 of 120 caught (18%), 19 of them essays.
+were the hardest to catch. Of Claude's 120 texts it caught 17 (14%), and 15 of those were essays;
+of the 60 reviews, news articles, explanations, stories and abstracts it caught 2. Gemini's texts
+fared much the same: 20 of 120 caught (17%), 18 of them essays.
 
 ![Share of TOEFL and US 8th-grade essays wrongly flagged as AI](figures/non_native.png)
 
-The Transformer wrongly flagged 26 of the 91 TOEFL essays (29%, 95% range 20–39%) against 6 of
+The Transformer wrongly flagged 23 of the 91 TOEFL essays (25%, 95% range 17–35%) against 6 of
 the 88 US essays (7%, range 3–14%). The ranges do not overlap, so the gap is unlikely to be chance.
 The classic detector showed no such gap (3 of 91 against 7 of 88). On the open question below,
 then, one detector sides with Liang et al. and the other with the 2026 study: whether a detector
@@ -56,8 +56,8 @@ is unfair to non-native writers depends on the detector, and has to be checked f
 ![AI texts caught at each strictness](figures/strictness.png)
 
 A looser setting catches more AI text, but slowly for today's AIs: even wrongly flagging 1 in 10
-human texts, a rate no school could accept, the Transformer still missed about half of Claude's
-texts and two in five of Gemini's.
+human texts, a rate no school could accept, the Transformer still missed 45% of Claude's texts
+and 43% of Gemini's.
 
 **AUROC** is one number for how well a detector separates human from AI text at *any* strictness:
 1 is perfect, 0.5 is a coin flip. For the 2026 texts, which have no human texts of their own, each
@@ -68,10 +68,10 @@ test texts from the matching sources.
 | Test | Classic (word counts) | Transformer (ELECTRA-small) |
 |---|---|---|
 | Lab | 0.80 | 0.94 |
-| Unseen AI (GPT-4, 2023) | 0.76 | 0.89 |
-| Claude (2026) | 0.65 | 0.66 |
-| Gemini (2026) | 0.59 | 0.70 |
-| Rewritten by AI | 0.61 | 0.72 |
+| Unseen AI (GPT-4, 2023) | 0.76 | 0.90 |
+| Claude (2026) | 0.65 | 0.65 |
+| Gemini (2026) | 0.59 | 0.69 |
+| Rewritten by AI | 0.61 | 0.74 |
 
 ## How it works
 
@@ -99,8 +99,9 @@ test texts from the matching sources.
   wrote it.
 - **Transformer**: [ELECTRA-small](https://huggingface.co/google/electra-small-discriminator), a
   14-million-parameter language model, fine-tuned for two passes over the training sample. It
-  reads the first 256 tokens of a text (about 190 words). For the page it is shrunk to 8-bit
-  numbers (14 MB) and runs in the browser with Transformers.js; every result here is for that
+  reads the first 256 tokens of a text (about 190 words). For the page its weights are stored as
+  8-bit numbers (14 MB) and it runs in the browser with Transformers.js; the maths stays in full
+  precision, so the page gives the same scores as the notebook. Every result here is for that
   shrunk model, and the notebook shows how little shrinking changed it.
 
 **The tests**
