@@ -85,7 +85,9 @@ test texts from the matching sources.
   set rewritten sentence by sentence by GPT-3.5.
 - **The 2026 texts**: 120 prompts written for this project (60 essay questions in the style of
   TOEFL and school essays, and 12 each of reviews, news articles, explanations, stories and science
-  abstracts), each answered once by Claude and once by Gemini. They are in
+  abstracts), each answered by Claude and by Gemini in a single reply. Markdown heading, bold and
+  italic marks were removed, as if each reply had been pasted into a document, and one Gemini
+  reply that ended with a note about its own word count was asked for again. They are in
   [`data_generated/`](data_generated/), with the prompts in [`prompts/prompts.json`](prompts/prompts.json).
 - **The non-native essays**: the 91 TOEFL essays and 88 US 8th-grade essays from
   [Liang et al. (2023)](https://arxiv.org/abs/2304.02819), all written by people.
@@ -125,8 +127,8 @@ of a few points between small groups is not read as a real difference.
 - A handful of test sets, some of them small (120 texts per AI, under 100 essays per group), so
   several results have wide margins.
 - English only.
-- The 2026 texts come from one set of prompts, and each is a single, unedited reply. People who
-  edit AI text, or ask for a particular style, make detection harder.
+- The 2026 texts come from one set of prompts, and each is a single reply, changed only by removing
+  its Markdown marks. People who edit AI text, or ask for a particular style, make detection harder.
 - The Claude texts were written through Claude Code (Claude Sonnet 5.5), whose setup differs from
   the Claude app. The Gemini texts came from the free tier of the Gemini API, from Gemini 3.5
   Flash-Lite, Google's smaller model: the free tier allows only 20 replies a day from the full

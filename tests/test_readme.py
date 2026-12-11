@@ -33,3 +33,13 @@ def test_readme_figures_exist():
     for figure in ("results_by_test.png", "non_native.png", "strictness.png"):
         assert f"figures/{figure}" in README.read_text()
         assert (Path("figures") / figure).exists(), figure
+
+
+def test_readme_and_page_describe_the_cleanup_of_the_2026_texts():
+    # The replies had their Markdown marks removed, so "unedited" would not be true.
+    readme = " ".join(README.read_text().split())
+    page = " ".join(Path("docs/index.html").read_text().split())
+    for text in (readme, page):
+        assert "unedited" not in text
+        assert "Markdown" in text
+    assert "asked for again" in readme  # the one re-requested Gemini reply
